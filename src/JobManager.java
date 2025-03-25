@@ -14,27 +14,45 @@
 
     //See the Coursework spec for full list of constraints marking penalties
 
+import java.util.*;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class JobManager implements Manager {
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Condition jobAvailable = lock.newCondition();
+    private final Queue<JobRequest> jobQueue = new LinkedList<>();
+    private final Map<String, Queue<Server>> availableServers = new HashMap<>();
+    
+    @Override
+    public void specifyJob(JobRequest job) {
+        lock.lock();
+        try {
+            jobQueue.add(job);
+        } finally {
+            lock.unlock();
+        }
+    }
 
-	@Override
-	public void specifyJob(JobRequest job) {
-	
-	}
-
-	@Override
-	public String serverLogin(String type, int ID) {
-		//Returns name of job that this server thread is allocated to
-		String jobName = "";
-		return jobName;
-	}
-
-	
+    @Override
+    public String serverLogin(String type, int ID) {
+        return "";
+    }
 	
 	//==================================== PRIVATE METHODS & CLASSES  ===============================================
 	
 	// Your inner classes and private methods here
 
+    private static class Server {
+        final String type;
+        final int ID;
+        String jobName;
+
+        Server(String type, int ID) {
+            this.type = type;
+            this.ID = ID;
+            this.jobName = null;
+        }
+    
+}
 }
