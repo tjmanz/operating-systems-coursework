@@ -67,7 +67,17 @@ public class JobManager implements Manager {
     }
 
     
-	
+    private boolean canAssign(JobRequest job) {
+        for (Map.Entry<String, Integer> entry : job.getRequirements().entrySet()) {
+            String type = entry.getKey();
+            int required = entry.getValue();
+            if (availableServers.getOrDefault(type, new LinkedList<>()).size() < required) {
+                return false;
+            }
+        }
+        return true;
+    }
+
 	//==================================== PRIVATE METHODS & CLASSES  ===============================================
 	
 	// Your inner classes and private methods here
