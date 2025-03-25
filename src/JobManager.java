@@ -67,7 +67,7 @@ public class JobManager implements Manager {
     }
 
     private boolean canAssign(JobRequest job) {
-        for (Map.Entry<String, Integer> entry : job.entrySet()) { // FIX: Directly using entrySet()
+        for (Map.Entry<String, Integer> entry : job.entrySet()) { 
             String type = entry.getKey();
             int required = entry.getValue();
             if (availableServers.getOrDefault(type, new LinkedList<>()).size() < required) {
@@ -78,19 +78,26 @@ public class JobManager implements Manager {
     }
 
     private void assignJob(JobRequest job) {
-        for (Map.Entry<String, Integer> entry : job.entrySet()) { // FIX: Directly using entrySet()
+        for (Map.Entry<String, Integer> entry : job.entrySet()) {
             String type = entry.getKey();
             int required = entry.getValue();
-            Queue<Server> servers = availableServers.get(type);
+            
+            List<Server> servers = new ArrayList<>(availableServers.get(type));
+
+            // Sort servers by ID in descending order (highest ID first)
+            servers.sort((a, b) -> Integer.compare(b.ID, a.ID));
 
             for (int i = 0; i < required; i++) {
-                Server server = servers.poll();
-                if (server != null) {
-                    server.jobName = job.jobName; // FIX: Use job.jobName instead of getJobName()
-                    jobAvailable.signal(); // Ensures only one thread is notified
+                if (!servers.isEmpty()) {
+                    Server server = servers.remove(0); // Take the highest ID server
+                    availableServers.get(type).remove(server);
+                    server.jobName = job.jobName;
+                    jobAvailable.signal(); // Notify one waiting thread
                 }
             }
-        }
+        
+    }
+
     }
 
 
