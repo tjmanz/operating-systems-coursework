@@ -26,7 +26,45 @@ public class Tests {
 	//Declare global list of events to log ServerThread completions in:
 	ConcurrentLinkedQueue<String> events;	//"wait-free" FIFO queue
 	String threadName = Thread.currentThread().getName();
+	
+	public void testUR1() {  
+		events = new ConcurrentLinkedQueue<>(); // Non-blocking FIFO queue for logging events  
+		JobManager manager = new JobManager();  
+
+		// Initiate ComputeServer threads  
+		events.add(threadName + ": launching 5 ComputeServers");  
+		for (int serverID = 0; serverID < 5; serverID++) {  
+			new ServerThread(manager, "ComputeServer", serverID).start();  
+		}  
+
+		// Allow servers time to initialize  
+		delayExecution(100);  
+
+		// Define and submit a job needing two ComputeServers  
+		JobRequest job01 = new JobRequest("job01");  
+		job01.put("ComputeServer", 2);  
+		events.add(threadName + ": submitting job request: " + job01);  
+		manager.specifyJob(job01);  
+
+		// Pause to allow job processing  
+		delayExecution(100);  
+
+		// Print out event log  
+		System.out.println("Execution Log:");  
+		events.forEach(System.out::println);  
+	}  
+
+	// Helper method to handle execution delays  
+	private void delayExecution(int milliseconds) {  
+		try {  
+			Thread.sleep(milliseconds);  
+		} catch (InterruptedException e) {  
+			Thread.currentThread().interrupt();  
+		}  
+	}
+
 			
+	
 	public void exampleUR2Test (){
 		// This test 
 		//   1. starts four ServerThreads of type = "ComputeServer" and one of type "StorageServer"
