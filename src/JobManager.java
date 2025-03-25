@@ -55,6 +55,16 @@ public class JobManager implements Manager {
             lock.unlock();
         }
     }
+    private void allocateJobs() {
+        Iterator<JobRequest> iterator = jobQueue.iterator();
+        while (iterator.hasNext()) {
+            JobRequest job = iterator.next();
+            if (canAssign(job)) {
+                assignJob(job);
+                iterator.remove();
+            }
+        }
+    }
 
     
 	
