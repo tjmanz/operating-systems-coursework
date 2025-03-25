@@ -78,6 +78,22 @@ public class JobManager implements Manager {
         return true;
     }
 
+    private void assignJob(JobRequest job) {
+        for (Map.Entry<String, Integer> entry : job.getRequirements().entrySet()) {
+            String type = entry.getKey();
+            int required = entry.getValue();
+            Queue<Server> servers = availableServers.get(type);
+
+            for (int i = 0; i < required; i++) {
+                Server server = servers.poll();
+                if (server != null) {
+                    server.jobName = job.getJobName();
+                    jobAvailable.signal();
+                }
+            }
+        }
+    }
+
 	//==================================== PRIVATE METHODS & CLASSES  ===============================================
 	
 	// Your inner classes and private methods here
