@@ -67,7 +67,7 @@ public class JobManager implements Manager {
     }
 
     private boolean canAssign(JobRequest job) {
-        for (Map.Entry<String, Integer> entry : job.getRequirements().entrySet()) {
+        for (Map.Entry<String, Integer> entry : job.entrySet()) { // FIX: Directly using entrySet()
             String type = entry.getKey();
             int required = entry.getValue();
             if (availableServers.getOrDefault(type, new LinkedList<>()).size() < required) {
@@ -78,7 +78,7 @@ public class JobManager implements Manager {
     }
 
     private void assignJob(JobRequest job) {
-        for (Map.Entry<String, Integer> entry : job.getRequirements().entrySet()) {
+        for (Map.Entry<String, Integer> entry : job.entrySet()) { // FIX: Directly using entrySet()
             String type = entry.getKey();
             int required = entry.getValue();
             Queue<Server> servers = availableServers.get(type);
@@ -86,12 +86,13 @@ public class JobManager implements Manager {
             for (int i = 0; i < required; i++) {
                 Server server = servers.poll();
                 if (server != null) {
-                    server.jobName = job.getJobName();
-                    jobAvailable.signal(); // Ensure only one waiting server thread is notified
+                    server.jobName = job.jobName; // FIX: Use job.jobName instead of getJobName()
+                    jobAvailable.signal(); // Ensures only one thread is notified
                 }
             }
         }
     }
+
 
     //==================================== PRIVATE METHODS & CLASSES  ===============================================
     private static class Server {
