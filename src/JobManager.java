@@ -36,8 +36,25 @@ public class JobManager implements Manager {
 
     @Override
     public String serverLogin(String type, int ID) {
-        return "";
+        lock.lock();
+        try {
+            availableServers.putIfAbsent(type, new LinkedList<>());
+            Server server = new Server(type, ID);
+            availableServers.get(type).add(server);
+            
+            while (server.jobName == null) {
+                jobAvailable.await();
+            }
+            return server.jobName;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return "";
+        } finally {
+            lock.unlock();
+        }
     }
+
+    
 	
 	//==================================== PRIVATE METHODS & CLASSES  ===============================================
 	
