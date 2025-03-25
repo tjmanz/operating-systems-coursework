@@ -270,37 +270,50 @@ public class Tests {
 		//		   would also be a correct console output.
 		//	       Note that the names of the threads ('Thread-0' etc. can change)	   
 		//		
-		events = new ConcurrentLinkedQueue<String>(); //"wait-free" FIFO queue
-		JobManager manager = new JobManager();	
 		
-		JobRequest job01 = new JobRequest("job01");
-		job01.put("ComputeServer", 2);		
-		JobRequest job02 = new JobRequest("job02");
-		job02.put("ComputeServer", 2);	
 		
-		//Start 5 server threads:
-		events.add(threadName + ": starting 5 ComputeServers, ID=[0, 1, 2, 3, 4]" );
-		for (int i=0; i < 5; i++) (new ServerThread(manager, "ComputeServer", i)).start();
-		//Sleep main to allow server threads to execute:
-		try {Thread.sleep(100);} catch (InterruptedException e) {e.printStackTrace();} //sleep 1
-		events.add(threadName +": threads started, now specifying job1." );
-		
-		//Specify jobs:	
-		events.add(threadName +": calling specifyJob(" + job01.toString() + ")");
-		events.add(threadName +": expect two ComputeServers 'job01' [ID=3&4] to be released:");		
-		manager.specifyJob(job01);
-		//Sleep main to allow job1 server threads to complete:
-		try {Thread.sleep(100);} catch (InterruptedException e) {e.printStackTrace();} //sleep 2
-		events.add(threadName +": job1 specified, now specifying job2." );
-		events.add(threadName +": calling specifyJob(" + job02.toString() + ")");
-		events.add(threadName +": expect two ComputeServers 'job02' [ID=1&2] to be released:");	
-		manager.specifyJob(job02);	
-		//Sleep main to allow job2 server threads to complete:
-		try {Thread.sleep(100);} catch (InterruptedException e) {e.printStackTrace();} //sleep 3
+		// Initialize event queue for logging  
+	    events = new ConcurrentLinkedQueue<>();  
+	    JobManager manager = new JobManager();  
 
-		System.out.println("Event log:");
-		for (String event : events) System.out.println(event);		
+	    // Define job requests  
+	    JobRequest job01 = new JobRequest("job01");  
+	    job01.put("ComputeServer", 2);  
+	    JobRequest job02 = new JobRequest("job02");  
+	    job02.put("ComputeServer", 2);  
+
+	    // Launch ComputeServer threads  
+	    events.add(threadName + ": launching 5 ComputeServers, ID=[0, 1, 2, 3, 4]");  
+	    for (int id = 0; id < 5; id++) {  
+	        new ServerThread(manager, "ComputeServer", id).start();  
+	    }  
+
+	    // Pause execution to allow servers to initialize  
+	    delayExecution1(100);  
+
+	    // Log job1 submission and specify job  
+	    events.add(threadName + ": servers initialized, now submitting job1");  
+	    events.add(threadName + ": submitting job request: " + job01);  
+	    events.add(threadName + ": expecting ComputeServers 'job01' [ID=4 & 3] to be released");  
+	    manager.specifyJob(job01);  
+
+	    // Allow job1 processing  
+	    delayExecution1(100);  
+
+	    // Log job2 submission and specify job  
+	    events.add(threadName + ": job1 assigned, now submitting job2");  
+	    events.add(threadName + ": submitting job request: " + job02);  
+	    events.add(threadName + ": expecting ComputeServers 'job02' [ID=2 & 1] to be released");  
+	    manager.specifyJob(job02);  
+
+	    // Allow job2 processing  
+	    delayExecution1(100);  
+
+	    // Display execution log  
+	    System.out.println("Execution Log:");  
+	    events.forEach(System.out::println);  
 	}
+
 
 	private class ServerThread extends Thread {
 		JobManager manager;
