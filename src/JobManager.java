@@ -29,10 +29,12 @@ public class JobManager implements Manager {
         lock.lock();
         try {
             jobQueue.add(job);
+            allocateJobs();
         } finally {
             lock.unlock();
         }
     }
+
 
     @Override
     public String serverLogin(String type, int ID) {
