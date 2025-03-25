@@ -84,36 +84,48 @@ public class Tests {
 		//          b) value of ID does not matter in this example as there is only one job 
 		//          c) the names of the threads ('Thread-0' etc. can change)
 
+			// Initialize event queue for logging  
+					events = new ConcurrentLinkedQueue<>(); // Non-blocking event tracker  
+					JobManager manager = new JobManager();  
+
+					// Launch ComputeServer and StorageServer threads  
+					events.add(threadName + ": initializing 4 ComputeServers and 1 StorageServer");  
+					for (int serverCount = 0; serverCount < 4; serverCount++) {  
+						new ServerThread(manager, "ComputeServer", 100).start();  
+					}  
+					new ServerThread(manager, "StorageServer", 100).start();  
+
+					// Pause to allow servers to register  
+					delayExecution(100);  
+
+					// Define and submit a job requiring both Compute and Storage servers  
+					JobRequest job01 = new JobRequest("job01");  
+					job01.put("ComputeServer", 2);  
+					job01.put("StorageServer", 1);  
+					events.add(threadName + ": submitting job request: " + job01);  
+					manager.specifyJob(job01);  
+
+					// Allow processing time for servers  
+					events.add(threadName + ": Pausing to let Servers complete assignments");  
+					events.add(threadName + ": Expected release: 2 ComputeServers and 1 StorageServer");  
+					delayExecution(100);  
+
+					// Print execution log  
+					System.out.println("Execution Log:");  
+					events.forEach(System.out::println);  
+				}  
+
+				// Utility method to introduce delays  
+				private void delayExecution1(int duration) {  
+					try {  
+						Thread.sleep(duration);  
+					} catch (InterruptedException e) {  
+						Thread.currentThread().interrupt();  
+					}  
+				}
 
 
-		events = new ConcurrentLinkedQueue<String>(); //We are using this 
-		JobManager manager = new JobManager();	
 		
-		//Start four "ComputeServer"s and one "StorageServer":
-		events.add(threadName + ": starting 4 ComputeServers and 1 StorageServer:" ); //"wait-free" FIFO queue
-		for (int i=0; i < 4; i++) (new ServerThread(manager, "ComputeServer", 100)).start();
-		(new ServerThread(manager, "StorageServer", 100)).start();
-		
-		//Sleep main to allow ServerThreads to execute:
-		try {Thread.sleep(100);} catch (InterruptedException e) {e.printStackTrace();} 
-
-		//Create job request for two "ComputeServer"s and one "StorageServer":		
-		JobRequest job01 = new JobRequest("job01");
-		job01.put("ComputeServer", 2);
-		job01.put("StorageServer", 1);	
-		events.add(threadName +": calling specifyJob(" + job01.toString() + ")");		
-		manager.specifyJob(job01);		
-
-		//Sleep main to allow ServerThreads to complete:
-		events.add(threadName + ": Sleeping main to allow Servers time to be released");
-		events.add(threadName + ": Expect 2 ComputeServer and 1 StorageServer to be released:");
-		
-		try {Thread.sleep(100);} catch (InterruptedException e) {e.printStackTrace();} 
-
-		//Now print out the event log:
-		System.out.println("Event log:");
-		for (String event : events) System.out.println(event);		
-	}
 
 	public void exampleUR6test (){
 		// This test 
