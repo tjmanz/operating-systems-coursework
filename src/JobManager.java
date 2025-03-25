@@ -35,7 +35,6 @@ public class JobManager implements Manager {
         }
     }
 
-
     @Override
     public String serverLogin(String type, int ID) {
         lock.lock();
@@ -55,6 +54,7 @@ public class JobManager implements Manager {
             lock.unlock();
         }
     }
+
     private void allocateJobs() {
         Iterator<JobRequest> iterator = jobQueue.iterator();
         while (iterator.hasNext()) {
@@ -66,7 +66,6 @@ public class JobManager implements Manager {
         }
     }
 
-    
     private boolean canAssign(JobRequest job) {
         for (Map.Entry<String, Integer> entry : job.getRequirements().entrySet()) {
             String type = entry.getKey();
@@ -88,16 +87,13 @@ public class JobManager implements Manager {
                 Server server = servers.poll();
                 if (server != null) {
                     server.jobName = job.getJobName();
-                    jobAvailable.signal();
+                    jobAvailable.signal(); // Ensure only one waiting server thread is notified
                 }
             }
         }
     }
 
-	//==================================== PRIVATE METHODS & CLASSES  ===============================================
-	
-	// Your inner classes and private methods here
-
+    //==================================== PRIVATE METHODS & CLASSES  ===============================================
     private static class Server {
         final String type;
         final int ID;
@@ -108,6 +104,5 @@ public class JobManager implements Manager {
             this.ID = ID;
             this.jobName = null;
         }
-    
-}
+    }
 }
