@@ -124,6 +124,41 @@ public class Tests {
 					}  
 				}
 
+				public void exampleUR3Test() {  
+				    // Set up event queue for tracking server events  
+				    events = new ConcurrentLinkedQueue<>();  
+				    JobManager manager = new JobManager();  
+
+				    // Define job requests before initializing servers  
+				    JobRequest job01 = new JobRequest("job01");  
+				    job01.put("ComputeServer", 2);  
+				    JobRequest job02 = new JobRequest("job02");  
+				    job02.put("ComputeServer", 2);  
+
+				    // Log and submit job requests  
+				    events.add(threadName + ": issuing job request - " + job01);  
+				    manager.specifyJob(job01);  
+				    events.add(threadName + ": issuing job request - " + job02);  
+				    manager.specifyJob(job02);  
+
+				    // Start ComputeServer threads  
+				    events.add(threadName + ": launching 5 ComputeServers");  
+				    for (int id = 0; id < 5; id++) {  
+				        Thread server = new ServerThread(manager, "ComputeServer", id);  
+				        server.start();  
+				    }  
+
+				    // Pause execution to allow servers to initialize  
+				    delayExecution1(100);  
+
+				    // Give additional time for job allocation  
+				    events.add(threadName + ": allowing servers time to process jobs");  
+				    delayExecution1(100);  
+
+				    // Print event log  
+				    System.out.println("Execution Log:");  
+				    events.forEach(System.out::println);  
+				}
 
 		
 
