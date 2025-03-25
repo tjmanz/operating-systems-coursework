@@ -160,6 +160,84 @@ public class Tests {
 				    events.forEach(System.out::println);  
 				}
 
+				public void exampleUR4Test() {  
+				    // Initialize event queue for logging  
+				    events = new ConcurrentLinkedQueue<>();  
+				    JobManager manager = new JobManager();  
+
+				    // Launch initial ComputeServer threads  
+				    events.add(threadName + ": launching 2 ComputeServers");  
+				    for (int id = 0; id < 2; id++) {  
+				        Thread server = new ServerThread(manager, "ComputeServer", id);  
+				        server.start();  
+				    }  
+
+				    // Pause execution to allow servers to initialize  
+				    delayExecution1(100);  
+
+				    // Define and submit a job requiring two ComputeServers  
+				    JobRequest job01 = new JobRequest("job01");  
+				    job01.put("ComputeServer", 2);  
+				    events.add(threadName + ": submitting job request: " + job01);  
+				    manager.specifyJob(job01);  
+
+				    // Launch additional ComputeServer threads  
+				    events.add(threadName + ": launching 3 more ComputeServers");  
+				    for (int id = 2; id < 5; id++) {  
+				        new ServerThread(manager, "ComputeServer", id).start();  
+				    }  
+
+				    // Pause to allow job processing  
+				    events.add(threadName + ": waiting for servers to process assignments");  
+				    delayExecution1(100);  
+
+				    // Print execution log  
+				    System.out.println("Execution Log:");  
+				    events.forEach(System.out::println);  
+				} 
+				
+				public void exampleUR5Test() {  
+				    // Initialize event queue for logging  
+				    events = new ConcurrentLinkedQueue<>();  
+				    JobManager manager = new JobManager();  
+
+				    // Define job requests  
+				    JobRequest job01 = new JobRequest("job01");  
+				    job01.put("ComputeServer", 2);  
+				    JobRequest job02 = new JobRequest("job02");  
+				    job02.put("StorageServer", 1);  
+
+				    // Log job submissions and specify them  
+				    events.add(threadName + ": submitting job request - " + job01);  
+				    manager.specifyJob(job01);  
+				    events.add(threadName + ": submitting job request - " + job02);  
+				    manager.specifyJob(job02);  
+
+				    // Launch ComputeServer threads  
+				    events.add(threadName + ": launching 4 ComputeServers");  
+				    for (int id = 0; id < 4; id++) {  
+				        new ServerThread(manager, "ComputeServer", id).start();  
+				    }  
+
+				    // Launch StorageServer threads  
+				    events.add(threadName + ": launching 2 StorageServers");  
+				    for (int id = 0; id < 2; id++) {  
+				        new ServerThread(manager, "StorageServer", id).start();  
+				    }  
+
+				    // Pause execution to allow servers to initialize  
+				    delayExecution1(100);  
+
+				    // Allow additional processing time for job completion  
+				    events.add(threadName + ": waiting for servers to complete assignments");  
+				    delayExecution1(100);  
+
+				    // Display execution log  
+				    System.out.println("Execution Log:");  
+				    events.forEach(System.out::println);  
+				}  
+
+
 		
 
 	public void exampleUR6test (){
