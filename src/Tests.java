@@ -28,40 +28,43 @@ public class Tests {
 	String threadName = Thread.currentThread().getName();
 	
 	public void testUR1() {  
-		events = new ConcurrentLinkedQueue<>(); // Non-blocking FIFO queue for logging events  
-		JobManager manager = new JobManager();  
+	    // Initialize event queue for logging  
+	    events = new ConcurrentLinkedQueue<>();  
+	    JobManager manager = new JobManager();  
 
-		// Initiate ComputeServer threads  
-		events.add(threadName + ": launching 5 ComputeServers");  
-		for (int serverID = 0; serverID < 5; serverID++) {  
-			new ServerThread(manager, "ComputeServer", serverID).start();  
-		}  
+	    // Log server initialization  
+	    events.add(threadName + ": Launching 5 ComputeServers...");  
+	    for (int serverID = 0; serverID < 5; serverID++) {  
+	        new ServerThread(manager, "ComputeServer", serverID).start();  
+	    }  
 
-		// Allow servers time to initialize  
-		delayExecution(100);  
+	    // Pause to allow servers to register  
+	    delayExecution(100);  
 
-		// Define and submit a job needing two ComputeServers  
-		JobRequest job01 = new JobRequest("job01");  
-		job01.put("ComputeServer", 2);  
-		events.add(threadName + ": submitting job request: " + job01);  
-		manager.specifyJob(job01);  
+	    // Define and submit job request  
+	    JobRequest job01 = new JobRequest("job01");  
+	    job01.put("ComputeServer", 2);  
+	    events.add(threadName + ": Submitting job request: " + job01);  
+	    manager.specifyJob(job01);  
 
-		// Pause to allow job processing  
-		delayExecution(100);  
+	    // Allow processing time for servers  
+	    events.add(threadName + ": Waiting for ComputeServers to be allocated...");  
+	    delayExecution(100);  
 
-		// Print out event log  
-		System.out.println("Execution Log:");  
-		events.forEach(System.out::println);  
+	    // Print execution log  
+	    System.out.println("Execution Log:");  
+	    events.forEach(System.out::println);  
 	}  
 
 	// Helper method to handle execution delays  
-	private void delayExecution(int milliseconds) {  
-		try {  
-			Thread.sleep(milliseconds);  
-		} catch (InterruptedException e) {  
-			Thread.currentThread().interrupt();  
-		}  
+	private void delayExecution(int duration) {  
+	    try {  
+	        Thread.sleep(duration);  
+	    } catch (InterruptedException e) {  
+	        Thread.currentThread().interrupt();  
+	    }  
 	}
+
 
 			
 	
@@ -84,81 +87,80 @@ public class Tests {
 		//          b) value of ID does not matter in this example as there is only one job 
 		//          c) the names of the threads ('Thread-0' etc. can change)
 
-			// Initialize event queue for logging  
-					events = new ConcurrentLinkedQueue<>(); // Non-blocking event tracker  
-					JobManager manager = new JobManager();  
+		 // Initialize event queue for logging  
+	    events = new ConcurrentLinkedQueue<>(); // Non-blocking event tracker  
+	    JobManager manager = new JobManager();  
 
-					// Launch ComputeServer and StorageServer threads  
-					events.add(threadName + ": initializing 4 ComputeServers and 1 StorageServer");  
-					for (int serverCount = 0; serverCount < 4; serverCount++) {  
-						new ServerThread(manager, "ComputeServer", 100).start();  
-					}  
-					new ServerThread(manager, "StorageServer", 100).start();  
+	    // Log server initialization  
+	    events.add(threadName + ": Launching 4 ComputeServers and 1 StorageServer...");  
+	    for (int serverCount = 0; serverCount < 4; serverCount++) {  
+	        new ServerThread(manager, "ComputeServer", 100).start();  
+	    }  
+	    new ServerThread(manager, "StorageServer", 100).start();  
 
-					// Pause to allow servers to register  
-					delayExecution(100);  
+	    // Pause to allow servers to register  
+	    delayExecution(100);  
 
-					// Define and submit a job requiring both Compute and Storage servers  
-					JobRequest job01 = new JobRequest("job01");  
-					job01.put("ComputeServer", 2);  
-					job01.put("StorageServer", 1);  
-					events.add(threadName + ": submitting job request: " + job01);  
-					manager.specifyJob(job01);  
+	    // Define and submit a job requiring both Compute and Storage servers  
+	    JobRequest job01 = new JobRequest("job01");  
+	    job01.put("ComputeServer", 2);  
+	    job01.put("StorageServer", 1);  
+	    events.add(threadName + ": Submitting job request: " + job01);  
+	    manager.specifyJob(job01);  
 
-					// Allow processing time for servers  
-					events.add(threadName + ": Pausing to let Servers complete assignments");  
-					events.add(threadName + ": Expected release: 2 ComputeServers and 1 StorageServer");  
-					delayExecution(100);  
+	    // Allow processing time for servers  
+	    events.add(threadName + ": Waiting for ComputeServers & StorageServer to be allocated...");  
+	    events.add(threadName + ": Expecting release: 2 ComputeServers and 1 StorageServer.");  
+	    delayExecution(100);  
 
-					// Print execution log  
-					System.out.println("Execution Log:");  
-					events.forEach(System.out::println);  
-				}  
+	    // Print execution log  
+	    System.out.println("Execution Log:");  
+	    events.forEach(System.out::println);  
+	}  
 
-				// Utility method to introduce delays  
-				private void delayExecution1(int duration) {  
-					try {  
-						Thread.sleep(duration);  
-					} catch (InterruptedException e) {  
-						Thread.currentThread().interrupt();  
-					}  
-				}
+	// Utility method to introduce delays  
+	private void delayExecution1(int duration) {  
+	    try {  
+	        Thread.sleep(duration);  
+	    } catch (InterruptedException e) {  
+	        Thread.currentThread().interrupt();  
+	    }  
+	}
 
-				public void exampleUR3Test() {  
-				    // Set up event queue for tracking server events  
-				    events = new ConcurrentLinkedQueue<>();  
-				    JobManager manager = new JobManager();  
+	public void exampleUR3Test() {  
+	    // Initialize event queue for logging  
+	    events = new ConcurrentLinkedQueue<>();  
+	    JobManager manager = new JobManager();  
 
-				    // Define job requests before initializing servers  
-				    JobRequest job01 = new JobRequest("job01");  
-				    job01.put("ComputeServer", 2);  
-				    JobRequest job02 = new JobRequest("job02");  
-				    job02.put("ComputeServer", 2);  
+	    // Define job requests before initializing servers  
+	    JobRequest job01 = new JobRequest("job01");  
+	    job01.put("ComputeServer", 2);  
+	    JobRequest job02 = new JobRequest("job02");  
+	    job02.put("ComputeServer", 2);  
 
-				    // Log and submit job requests  
-				    events.add(threadName + ": issuing job request - " + job01);  
-				    manager.specifyJob(job01);  
-				    events.add(threadName + ": issuing job request - " + job02);  
-				    manager.specifyJob(job02);  
+	    // Log job requests and submit them  
+	    events.add(threadName + ": Submitting job request: " + job01);  
+	    manager.specifyJob(job01);  
+	    events.add(threadName + ": Submitting job request: " + job02);  
+	    manager.specifyJob(job02);  
 
-				    // Start ComputeServer threads  
-				    events.add(threadName + ": launching 5 ComputeServers");  
-				    for (int id = 0; id < 5; id++) {  
-				        Thread server = new ServerThread(manager, "ComputeServer", id);  
-				        server.start();  
-				    }  
+	    // Launch ComputeServer threads  
+	    events.add(threadName + ": Launching 5 ComputeServers...");  
+	    for (int id = 0; id < 5; id++) {  
+	        new ServerThread(manager, "ComputeServer", id).start();  
+	    }  
 
-				    // Pause execution to allow servers to initialize  
-				    delayExecution1(100);  
+	    // Pause execution to allow servers to register  
+	    delayExecution1(100);  
 
-				    // Give additional time for job allocation  
-				    events.add(threadName + ": allowing servers time to process jobs");  
-				    delayExecution1(100);  
+	    // Allow additional processing time for job allocation  
+	    events.add(threadName + ": Waiting for ComputeServers to be allocated...");  
+	    delayExecution1(100);  
 
-				    // Print event log  
-				    System.out.println("Execution Log:");  
-				    events.forEach(System.out::println);  
-				}
+	    // Print execution log  
+	    System.out.println("Execution Log:");  
+	    events.forEach(System.out::println);  
+	}  
 
 				public void exampleUR4Test() {  
 				    // Initialize event queue for logging  
