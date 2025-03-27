@@ -17,7 +17,7 @@ public class JobManager implements Manager {
             jobQueue.add(job);// Add job to queue
             allocateJobs(); // Attempt to allocate jobs 
         } finally {
-            lock.unlock();// Release lock
+            lock.unlock();// Release lock.
         }
     }
 
