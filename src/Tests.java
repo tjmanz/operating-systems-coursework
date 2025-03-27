@@ -25,7 +25,7 @@ public class Tests {
 	ConcurrentLinkedQueue<String> events;	
 	String threadName = Thread.currentThread().getName();
 	
-	public void testUR1() {  
+	public void UR1Test() {  
 		events = new ConcurrentLinkedQueue<>();
         JobManager manager = new JobManager();
 
@@ -51,7 +51,7 @@ public class Tests {
 
 			
 	
-	public void exampleUR2Test (){
+	public void UR2Test (){
 
 		
 		 events = new ConcurrentLinkedQueue<>();
@@ -81,7 +81,7 @@ public class Tests {
 	    }
 
 
-	public void exampleUR3Test() {  
+	public void UR3Test() {  
         events = new ConcurrentLinkedQueue<>();
         JobManager manager = new JobManager();
 
@@ -109,7 +109,7 @@ public class Tests {
 
 
 
-	public void exampleUR4Test() {  
+	public void UR4Test() {  
 		events = new ConcurrentLinkedQueue<>();
         JobManager manager = new JobManager();
 
@@ -139,7 +139,7 @@ public class Tests {
     }
 
 
-	public void exampleUR5Test() {  
+	public void UR5Test() {  
 		 events = new ConcurrentLinkedQueue<>();
 	        JobManager manager = new JobManager();
 
@@ -173,7 +173,7 @@ public class Tests {
 
 		
 
-	public void exampleUR6test (){
+	public void UR6Test (){
 		
 		
 		 events = new ConcurrentLinkedQueue<>();

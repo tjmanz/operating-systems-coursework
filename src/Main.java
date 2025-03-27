@@ -5,21 +5,21 @@ public class Main {
 		Tests tests = new Tests();
 
 		System.out.println("\n\nUR1 TEST:");
-		tests.testUR1();
+		tests.UR1Test();
 
 		System.out.println("\n\nUR2 TEST:");
-		tests.exampleUR2Test();
+		tests.UR2Test();
 
 		System.out.println("\n\nUR3 TEST:");
-		tests.exampleUR3Test();
+		tests.UR3Test();
 
 		System.out.println("\n\nUR4 TEST:");
-		tests.exampleUR4Test();
+		tests.UR4Test();
 
 		System.out.println("\n\nUR5 TEST:");
-		tests.exampleUR5Test();
+		tests.UR5Test();
 		
 		System.out.println("\n\nUR6 TEST:");
-		tests.exampleUR6test();
+		tests.UR6Test();
 	}
 }
