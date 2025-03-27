@@ -29,7 +29,7 @@ public class Tests {
 		events = new ConcurrentLinkedQueue<>();
         JobManager manager = new JobManager();
 
-        
+        // Launch 5 ComputeServer threads
         events.add(threadName + ": launching 5 ComputeServers");
         for (int i = 0; i < 5; i++) {
             new ServerThread(manager, "ComputeServer", i).start();
@@ -37,7 +37,7 @@ public class Tests {
 
         pause(100); 
 
-       
+        // Create and specify a job requiring 2 ComputeServers
         JobRequest job01 = new JobRequest("job01");
         job01.put("ComputeServer", 2);
         events.add(threadName + ": calling specifyJob(" + job01 + ")");
@@ -45,7 +45,7 @@ public class Tests {
 
         pause(100);
 
-        
+     // Display the collected event logs
         printEvents();
     }
 
@@ -57,7 +57,7 @@ public class Tests {
 		 events = new ConcurrentLinkedQueue<>();
 	        JobManager manager = new JobManager();
 
-	       
+	        // Setup 4 ComputeServers + 1 StorageServer
 	        events.add(threadName + ": launching 4 ComputeServers + 1 StorageServer");
 	        for (int i = 0; i < 4; i++) {
 	            new ServerThread(manager, "ComputeServer", i).start();
@@ -66,7 +66,7 @@ public class Tests {
 
 	        pause(100);
 
-	       
+	        // Request job needing 2 ComputeServers and 1 StorageServer
 	        JobRequest job01 = new JobRequest("job01");
 	        job01.put("ComputeServer", 2);
 	        job01.put("StorageServer", 1);
@@ -85,7 +85,7 @@ public class Tests {
         events = new ConcurrentLinkedQueue<>();
         JobManager manager = new JobManager();
 
-        
+        // Preload jobs before any servers exist
         JobRequest job01 = new JobRequest("job01");
         job01.put("ComputeServer", 2);
         JobRequest job02 = new JobRequest("job02");
@@ -96,7 +96,7 @@ public class Tests {
         events.add(threadName + ": specifyJob(" + job02 + ")");
         manager.specifyJob(job02);
 
-       
+        // Start servers afterwards
         events.add(threadName + ": launching 5 ComputeServers");
         for (int i = 0; i < 5; i++) {
             new ServerThread(manager, "ComputeServer", i).start();
@@ -113,7 +113,7 @@ public class Tests {
 		events = new ConcurrentLinkedQueue<>();
         JobManager manager = new JobManager();
 
-       
+     // Launch 2 ComputeServers initially
         events.add(threadName + ": launching 2 ComputeServers");
         for (int i = 0; i < 2; i++) {
             new ServerThread(manager, "ComputeServer", i).start();
@@ -121,13 +121,13 @@ public class Tests {
 
         pause(100);
 
-        
+        // Submit job requiring 2 ComputeServers
         JobRequest job01 = new JobRequest("job01");
         job01.put("ComputeServer", 2);
         events.add(threadName + ": specifyJob(" + job01 + ")");
         manager.specifyJob(job01);
 
-    
+        // Start 3 more ComputeServers after the job is specified
         events.add(threadName + ": launching 3 more ComputeServers");
         for (int i = 2; i < 5; i++) {
             new ServerThread(manager, "ComputeServer", i).start();
@@ -143,19 +143,19 @@ public class Tests {
 		 events = new ConcurrentLinkedQueue<>();
 	        JobManager manager = new JobManager();
 
-	        
+	        // Define two jobs
 	        JobRequest job01 = new JobRequest("job01");
 	        job01.put("ComputeServer", 2);
 	        JobRequest job02 = new JobRequest("job02");
 	        job02.put("StorageServer", 1);
 
-	        
+	        // Submit both jobs
 	        events.add(threadName + ": specifyJob(" + job01 + ")");
 	        manager.specifyJob(job01);
 	        events.add(threadName + ": specifyJob(" + job02 + ")");
 	        manager.specifyJob(job02);
 
-	       
+	        // Launch 4 ComputeServers + 2 StorageServers
 	        events.add(threadName + ": launching 4 ComputeServers");
 	        for (int i = 0; i < 4; i++) {
 	            new ServerThread(manager, "ComputeServer", i).start();
@@ -179,13 +179,13 @@ public class Tests {
 		 events = new ConcurrentLinkedQueue<>();
 	        JobManager manager = new JobManager();
 
-
+	     // Define two similar jobs
 	        JobRequest job01 = new JobRequest("job01");
 	        job01.put("ComputeServer", 2);
 	        JobRequest job02 = new JobRequest("job02");
 	        job02.put("ComputeServer", 2);
 
-	        
+	        // Launch 5 ComputeServers
 	        events.add(threadName + ": launching ComputeServers [ID=0 to 4]");
 	        for (int i = 0; i < 5; i++) {
 	            new ServerThread(manager, "ComputeServer", i).start();
@@ -194,7 +194,7 @@ public class Tests {
 	        pause(100);
 	        events.add(threadName + ": first job will be specified now");
 
-	        
+	        // Specify first job
 	        events.add(threadName + ": specifyJob(" + job01 + ")");
 	        events.add(threadName + ": expecting ComputeServers for job01 (ID=3 & 4)");
 	        manager.specifyJob(job01);
@@ -202,7 +202,7 @@ public class Tests {
 	        pause(100);
 	        events.add(threadName + ": second job will be specified now");
 
-	       
+	        // Specify second job
 	        events.add(threadName + ": specifyJob(" + job02 + ")");
 	        events.add(threadName + ": expecting ComputeServers for job02 (ID=1 & 2)");
 	        manager.specifyJob(job02);
