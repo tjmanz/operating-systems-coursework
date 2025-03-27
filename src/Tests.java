@@ -52,98 +52,62 @@ public class Tests {
 			
 	
 	public void exampleUR2Test (){
-		// This test 
-		//   1. starts four ServerThreads of type = "ComputeServer" and one of type "StorageServer"
-		//           Each of these threads calls: manager.serverLogin(type, ID);
-		//   2. main thread sleeps to allow ServerThreads to start and run
-		//   3. One job is specified ("job01") that requires two ComputeServers and one StorageServer
-		//           jobName=job01, job={ComputeServer=2, StorageServer=1}
-		//   4. Your JobManager should now release two ComputeServers and one StorageServer to run
-		//   5. A ConcurrentLinkedQueue 'events' is used to collect ServerThreads events in a non-blocking way.
-		//   6. The printout should be of the following form:
-		//		Thread Releases:
-		//				Thread-0: server_type=ComputeServer, job=job01, ID=100 -- released by jobManager.
-		//				Thread-4: server_type=StorageServer, job=job01, ID=100 -- released by jobManager.
-		//				Thread-1: server_type=ComputeServer, job=job01, ID=100 -- released by jobManager.
-		//      Note that 
-		//          a) the above lines can be in any order.
-		//          b) value of ID does not matter in this example as there is only one job 
-		//          c) the names of the threads ('Thread-0' etc. can change)
 
-		 // Initialize event queue for logging  
-	    events = new ConcurrentLinkedQueue<>(); // Non-blocking event tracker  
-	    JobManager manager = new JobManager();  
+		
+		 events = new ConcurrentLinkedQueue<>();
+	        JobManager manager = new JobManager();
 
-	    // Log server initialization  
-	    events.add(threadName + ": Launching 4 ComputeServers and 1 StorageServer...");  
-	    for (int serverCount = 0; serverCount < 4; serverCount++) {  
-	        new ServerThread(manager, "ComputeServer", 100).start();  
-	    }  
-	    new ServerThread(manager, "StorageServer", 100).start();  
+	       
+	        events.add(threadName + ": launching 4 ComputeServers + 1 StorageServer");
+	        for (int i = 0; i < 4; i++) {
+	            new ServerThread(manager, "ComputeServer", i).start();
+	        }
+	        new ServerThread(manager, "StorageServer", 4).start();
 
-	    // Pause to allow servers to register  
-	    delayExecution(100);  
+	        pause(100);
 
-	    // Define and submit a job requiring both Compute and Storage servers  
-	    JobRequest job01 = new JobRequest("job01");  
-	    job01.put("ComputeServer", 2);  
-	    job01.put("StorageServer", 1);  
-	    events.add(threadName + ": Submitting job request: " + job01);  
-	    manager.specifyJob(job01);  
+	       
+	        JobRequest job01 = new JobRequest("job01");
+	        job01.put("ComputeServer", 2);
+	        job01.put("StorageServer", 1);
+	        events.add(threadName + ": calling specifyJob(" + job01 + ")");
+	        manager.specifyJob(job01);
 
-	    // Allow processing time for servers  
-	    events.add(threadName + ": Waiting for ComputeServers & StorageServer to be allocated...");  
-	    events.add(threadName + ": Expecting release: 2 ComputeServers and 1 StorageServer.");  
-	    delayExecution(100);  
+	        events.add(threadName + ": giving time for servers to be released");
+	        events.add(threadName + ": expecting 2 ComputeServers and 1 StorageServer to proceed");
 
-	    // Print execution log  
-	    System.out.println("Execution Log:");  
-	    events.forEach(System.out::println);  
-	}  
+	        pause(100);
+	        printEvents();
+	    }
 
-	// Utility method to introduce delays  
-	private void delayExecution1(int duration) {  
-	    try {  
-	        Thread.sleep(duration);  
-	    } catch (InterruptedException e) {  
-	        Thread.currentThread().interrupt();  
-	    }  
-	}
 
 	public void exampleUR3Test() {  
-	    // Initialize event queue for logging  
-	    events = new ConcurrentLinkedQueue<>();  
-	    JobManager manager = new JobManager();  
+        events = new ConcurrentLinkedQueue<>();
+        JobManager manager = new JobManager();
 
-	    // Define job requests before initializing servers  
-	    JobRequest job01 = new JobRequest("job01");  
-	    job01.put("ComputeServer", 2);  
-	    JobRequest job02 = new JobRequest("job02");  
-	    job02.put("ComputeServer", 2);  
+        
+        JobRequest job01 = new JobRequest("job01");
+        job01.put("ComputeServer", 2);
+        JobRequest job02 = new JobRequest("job02");
+        job02.put("ComputeServer", 2);
 
-	    // Log job requests and submit them  
-	    events.add(threadName + ": Submitting job request: " + job01);  
-	    manager.specifyJob(job01);  
-	    events.add(threadName + ": Submitting job request: " + job02);  
-	    manager.specifyJob(job02);  
+        events.add(threadName + ": specifyJob(" + job01 + ")");
+        manager.specifyJob(job01);
+        events.add(threadName + ": specifyJob(" + job02 + ")");
+        manager.specifyJob(job02);
 
-	    // Launch ComputeServer threads  
-	    events.add(threadName + ": Launching 5 ComputeServers...");  
-	    for (int id = 0; id < 5; id++) {  
-	        new ServerThread(manager, "ComputeServer", id).start();  
-	    }  
+       
+        events.add(threadName + ": launching 5 ComputeServers");
+        for (int i = 0; i < 5; i++) {
+            new ServerThread(manager, "ComputeServer", i).start();
+        }
 
-	    // Pause execution to allow servers to register  
-	    delayExecution1(100);  
+        events.add(threadName + ": giving time for job assignments");
+        pause(100);
+        printEvents();
+    }
 
-	    // Allow additional processing time for job allocation  
-	    events.add(threadName + ": Waiting for ComputeServers to be allocated...");  
-	    delayExecution1(100);  
 
-	    // Print execution log  
-	    System.out.println("Execution Log:");  
-	    events.forEach(System.out::println);  
-	}  
 
 	public void exampleUR4Test() {  
 		events = new ConcurrentLinkedQueue<>();
@@ -210,35 +174,6 @@ public class Tests {
 		
 
 	public void exampleUR6test (){
-		// This test 
-		//   1. starts five ServerThreads of type = "ComputeServer" and ID = 0 to 4
-		//           Each of these threads calls: manager.serverLogin(type, ID);
-		//   2. main thread sleeps to allow ComputeServers to start and run
-		//   3. job01 is specified to require two ComputeServers
-		//   4. main sleeps to allow job01 to release the two ComputeServers with the highest IDs (4 & 3)
-		//   4. job02 is specified again to require two ComputeServers
-		//   5. main sleeps to allow job02 to release the two ComputeServers with the next highest IDs (2 & 1)
-		//   6. The printout should be of the following form:
-		//			...
-		//			Thread-4: server_type=ComputeServer, job=job01, ID=4 -- released by jobManager.
-		//			Thread-3: server_type=ComputeServer, job=job01, ID=3 -- released by jobManager.
-		//			...
-		//			Thread-1: server_type=ComputeServer, job=job02, ID=1 -- released by jobManager.
-		//			Thread-2: server_type=ComputeServer, job=job02, ID=2 -- released by jobManager.
-		//	    Note that:
-		//         job1's ComputeServers must have IDs of 3 & 4, but we do not know which will be released first (ID 3 or 4).
-		//         Similarly, while job2's ComputeServers must have IDs of 1 & 2, we also do not know which will be released first.
-		//         So:
-		//			...
-		//			Thread-3: server_type=ComputeServer, job=job01, ID=3 -- released by jobManager.
-		//			Thread-4: server_type=ComputeServer, job=job01, ID=4 -- released by jobManager.
-		//			...
-		//			Thread-2: server_type=ComputeServer, job=job02, ID=2 -- released by jobManager.
-		//			Thread-1: server_type=ComputeServer, job=job02, ID=1 -- released by jobManager.
-		//		
-		//		   would also be a correct console output.
-		//	       Note that the names of the threads ('Thread-0' etc. can change)	   
-		//		
 		
 		
 		 events = new ConcurrentLinkedQueue<>();
