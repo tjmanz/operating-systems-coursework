@@ -38,6 +38,8 @@ public class JobManager implements Manager {
             tempList.add(insertPos, server);
             serverQueue.clear();
             serverQueue.addAll(tempList);
+            
+            System.out.println("Server logged in: " + type + " ID: " + ID);
 
             allocateJobs();// Attempt to allocate jobs after server login
 
@@ -89,6 +91,7 @@ public class JobManager implements Manager {
             for (int i = 0; i < count; i++) {
                 Server server = servers.poll();
                 if (server != null) {
+                	System.out.println("Job assigned: " + job.jobName + " to server type: " + type);
                     server.jobName = job.jobName;
                     server.condition.signal();
                 }
