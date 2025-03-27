@@ -84,18 +84,20 @@ public class JobManager implements Manager {
             String type = entry.getKey();
             int count = entry.getValue();
             Queue<Server> servers = availableServers.get(type);
+            if (servers == null || servers.isEmpty()) return; // Prevent NullPointerException
 
             for (int i = 0; i < count; i++) {
-                Server server = servers.poll();// Retrieve and remove the first available server
+                Server server = servers.poll();
                 if (server != null) {
-                    server.jobName = job.jobName;// Assign job to server
-                    server.condition.signal();// Wake up the waiting server
+                    server.jobName = job.jobName;
+                    server.condition.signal();
                 }
             }
 
             if (servers.isEmpty()) {
-                availableServers.remove(type);// Remove empty server list
+                availableServers.remove(type);
             }
+
         }
     }
 
