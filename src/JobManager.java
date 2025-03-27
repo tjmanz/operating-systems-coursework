@@ -6,29 +6,29 @@ import java.util.concurrent.locks.ReentrantLock;
 
 public class JobManager implements Manager {
 
-    private final ReentrantLock lock = new ReentrantLock();
-    private final Queue<JobRequest> jobQueue = new LinkedList<>();
-    private final Map<String, Queue<Server>> availableServers = new HashMap<>();
+    private final ReentrantLock lock = new ReentrantLock();// Lock for thread safety
+    private final Queue<JobRequest> jobQueue = new LinkedList<>();// Queue to store job requests
+    private final Map<String, Queue<Server>> availableServers = new HashMap<>();// Map to store available servers by type
 
     @Override
     public void specifyJob(JobRequest job) {
-        lock.lock();
+        lock.lock();// Acquire lock
         try {
-            jobQueue.add(job);
-            allocateJobs(); 
+            jobQueue.add(job);// Add job to queue
+            allocateJobs(); // Attempt to allocate jobs 
         } finally {
-            lock.unlock();
+            lock.unlock();// Release lock
         }
     }
 
     @Override
     public String serverLogin(String type, int ID) {
-        lock.lock();
+        lock.lock();// Acquire lock
         try {
-            Server server = new Server(type, ID, lock.newCondition());
-            availableServers.putIfAbsent(type, new LinkedList<>());
+            Server server = new Server(type, ID, lock.newCondition());// Create a new server instance
+            availableServers.putIfAbsent(type, new LinkedList<>());//Ensure server queue exists
 
-            
+            // Insert the new server into the queue in descending order of ID
             Queue<Server> serverQueue = availableServers.get(type);
             List<Server> tempList = new ArrayList<>(serverQueue);
             int insertPos = 0;
@@ -39,18 +39,19 @@ public class JobManager implements Manager {
             serverQueue.clear();
             serverQueue.addAll(tempList);
 
-            allocateJobs();
+            allocateJobs();// Attempt to allocate jobs after server login
 
+            // Wait until a job is assigned
             while (server.jobName == null) {
-                server.condition.await();
+                server.condition.await();// Server waits on its condition variable
             }
 
-            return server.jobName;
+            return server.jobName;// Return the assigned job name
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            Thread.currentThread().interrupt();// Restore the interrupted status
             return "";
         } finally {
-            lock.unlock();
+            lock.unlock();// Release lock
         }
     }
 
@@ -58,10 +59,10 @@ public class JobManager implements Manager {
         Iterator<JobRequest> iterator = jobQueue.iterator();
         while (iterator.hasNext()) {
             JobRequest job = iterator.next();
-            if (canAssign(job)) {
-                assignJob(job);
-                iterator.remove();
-                break; 
+            if (canAssign(job)) {// Check if the job can be assigned
+                assignJob(job);// Assign the job
+                iterator.remove();// Remove job from the queue
+                break; // Stop after assigning one job
             }
         }
     }
@@ -75,7 +76,7 @@ public class JobManager implements Manager {
                 return false;
             }
         }
-        return true;
+        return true;// Job can be assigned
     }
 
     private void assignJob(JobRequest job) {
@@ -85,15 +86,15 @@ public class JobManager implements Manager {
             Queue<Server> servers = availableServers.get(type);
 
             for (int i = 0; i < count; i++) {
-                Server server = servers.poll();
+                Server server = servers.poll();// Retrieve and remove the first available server
                 if (server != null) {
-                    server.jobName = job.jobName;
-                    server.condition.signal();
+                    server.jobName = job.jobName;// Assign job to server
+                    server.condition.signal();// Wake up the waiting server
                 }
             }
 
             if (servers.isEmpty()) {
-                availableServers.remove(type);
+                availableServers.remove(type);// Remove empty server list
             }
         }
     }
